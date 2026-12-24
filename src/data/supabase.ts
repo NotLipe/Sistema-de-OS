@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Customer, Data, Device, HistoryItem, Order, Status } from './types'
+import type { CashEntry, CashSummary, Customer, Data, Device, HistoryItem, Order, Status } from './types'
 import { searchTerms } from './text'
 
 const like = (term: string) => `%${term.replace(/[\\%_]/g, '\\$&')}%`
@@ -100,5 +100,15 @@ export function supabaseData(url: string, key: string): Data {
     async devices(customerId) {
       return check(await db.from('devices').select('*').eq('customer_id', customerId).order('created_at', { ascending: false })) as Device[]
     },
+    async cashEntries({ from, to, method, limit }) {
+      let query = db.from('cash_entries').select('*').gte('entry_date', from).lte('entry_date', to)
+      if (method) query = query.eq('method', method)
+      return check(await query.order('entry_date', { ascending: false }).order('created_at', { ascending: false }).limit(limit)) as CashEntry[]
+    },
+    async cashSummary({ from, to, method }) {
+      return check(await db.rpc('cash_summary', { p_from: from, p_to: to, p_method: method }).single()) as CashSummary
+    },
+    async createCashEntry(entry) { check(await db.from('cash_entries').insert(entry)) },
+    async cancelCashEntry(id) { check(await db.rpc('cancel_cash_entry', { p_id: id })) },
   }
 }

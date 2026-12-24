@@ -67,6 +67,8 @@ export function StatusPicker({ value, busy, onPick }: { value: Status; busy: boo
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
+export const formatDay = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
+
 export function formatPhone(p: string) {
   const m = p.match(/^(\d{2})(\d{4,5})(\d{4})$/)
   return m ? `(${m[1]}) ${m[2]}-${m[3]}` : p

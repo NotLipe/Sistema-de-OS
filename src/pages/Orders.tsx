@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { data, STATUSES, type Status } from '../data'
-import { OrderCard } from '../OrderCard'
+import { OrderList } from '../OrderList'
 import { ErrorBox, useDebounced, useLoad } from '../ui'
 
 const PAGE = 50
@@ -38,7 +38,7 @@ export function Orders() {
 
   return (
     <>
-      <div className="title"><h1>Ordens</h1><Link className="primary" to="/nova">Nova OS</Link></div>
+      <div className="title"><h1>Ordens</h1><Link className="primary" to="/nova">+ Nova OS</Link></div>
       <input type="search" aria-label="Buscar ordens" placeholder="Buscar por cliente, telefone, aparelho, IMEI ou nº da OS"
         value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="tabs" role="group" aria-label="Filtrar por status">
@@ -48,7 +48,7 @@ export function Orders() {
       <ErrorBox message={list.error} retry={list.reload} />
       {!list.value && !list.error && <p className="empty">Carregando…</p>}
       {list.value?.length === 0 && <p className="empty">{term || status ? 'Nenhuma OS encontrada com esse filtro.' : 'Nenhuma OS ainda. Clique em "Nova OS" para registrar o primeiro aparelho.'}</p>}
-      <ul className="list">{list.value?.slice(0, limit).map((o) => <OrderCard key={o.id} order={o} />)}</ul>
+      <OrderList orders={list.value?.slice(0, limit) ?? []} />
       {(list.value?.length ?? 0) > limit && <button type="button" onClick={() => setLimit(limit + PAGE)}>Carregar mais</button>}
     </>
   )

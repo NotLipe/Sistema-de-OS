@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from './App'
 import { isConfigured } from './data'
+import '@fontsource-variable/nunito'
 import './style.css'
 
 createRoot(document.getElementById('root')!).render(

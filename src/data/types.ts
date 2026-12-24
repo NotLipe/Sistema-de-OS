@@ -27,6 +27,28 @@ export interface NewOrder {
 export type OrderEdit = Pick<Order, 'model' | 'serial' | 'entry_condition' | 'defect' | 'service'>
 export interface OrderFilter { search?: string; status?: Status | null; customerId?: string; limit: number }
 
+export type CashKind = 'entrada' | 'saida'
+export type PaymentMethod = 'pix' | 'dinheiro' | 'debito' | 'credito'
+export const METHODS: { id: PaymentMethod; label: string }[] = [
+  { id: 'pix', label: 'Pix' },
+  { id: 'dinheiro', label: 'Dinheiro' },
+  { id: 'debito', label: 'Débito' },
+  { id: 'credito', label: 'Crédito' },
+]
+export const methodLabel = (id: PaymentMethod) => METHODS.find((m) => m.id === id)!.label
+
+export interface NewCashEntry {
+  kind: CashKind; amount_cents: number; entry_date: string
+  description: string; category: string; method: PaymentMethod
+}
+export interface CashEntry extends NewCashEntry {
+  id: string; created_by: string; created_at: string
+  canceled_by: string | null; canceled_at: string | null
+}
+export interface CashFilter { from: string; to: string; method: PaymentMethod | null }
+/** Totais em centavos, sem contar os anulados. */
+export interface CashSummary { income: number; expense: number }
+
 /** Tudo que as telas sabem sobre o banco. Trocar de banco = escrever outro objeto destes. */
 export interface Data {
   /** Avisa o e-mail logado e liberado, ou null. Devolve a funcao que cancela o aviso. */
@@ -44,4 +66,8 @@ export interface Data {
   customer(id: string): Promise<Customer | null>
   updateCustomer(id: string, edit: Pick<Customer, 'name' | 'phone'>): Promise<void>
   devices(customerId: string): Promise<Device[]>
+  cashEntries(filter: CashFilter & { limit: number }): Promise<CashEntry[]>
+  cashSummary(filter: CashFilter): Promise<CashSummary>
+  createCashEntry(entry: NewCashEntry): Promise<void>
+  cancelCashEntry(id: string): Promise<void>
 }

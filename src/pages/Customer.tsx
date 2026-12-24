@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { data, digits, type Customer } from '../data'
-import { OrderCard } from '../OrderCard'
+import { OrderList } from '../OrderList'
 import { ErrorBox, Field, formatPhone, PHONE_ERROR, useAction, useLoad, validPhone, whatsapp } from '../ui'
 
 const PAGE = 50
@@ -22,7 +22,7 @@ export function CustomerPage() {
 
   return (
     <>
-      <div className="title"><h1>{c.name}</h1><Link className="primary" to={`/nova?cliente=${c.id}`}>Nova OS</Link></div>
+      <div className="title"><h1>{c.name}</h1><Link className="primary" to={`/nova?cliente=${c.id}`}>+ Nova OS</Link></div>
       {editing
         ? <EditCustomer customer={c} close={() => setEditing(false)} saved={() => { setEditing(false); reload() }} />
         : (
@@ -35,7 +35,7 @@ export function CustomerPage() {
           </section>
         )}
       <h2>Histórico de ordens</h2>
-      <ul className="list">{value.orders.slice(0, limit).map((o) => <OrderCard key={o.id} order={o} />)}</ul>
+      <OrderList orders={value.orders.slice(0, limit)} />
       {value.orders.length > limit && <button type="button" onClick={() => setLimit(limit + PAGE)}>Carregar mais</button>}
     </>
   )

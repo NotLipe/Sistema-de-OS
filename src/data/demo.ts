@@ -1,9 +1,9 @@
 // Dados de mentira, guardados so neste navegador. Usado por "npm run demo".
-import type { Customer, Data, Device, HistoryItem, NewOrder, Order, Status } from './types'
+import type { CashEntry, CashFilter, Customer, NewCashEntry, Data, Device, HistoryItem, NewOrder, Order, Status } from './types'
 import { searchTerms } from './text'
 
 type Row = Pick<Order, 'id' | 'number' | 'status' | 'entry_condition' | 'defect' | 'service' | 'created_at' | 'updated_at' | 'device_id'>
-interface Store { customers: Customer[]; devices: Device[]; orders: Row[]; history: (HistoryItem & { order_id: string })[] }
+interface Store { customers: Customer[]; devices: Device[]; orders: Row[]; history: (HistoryItem & { order_id: string })[]; cash?: CashEntry[] }
 
 const KEY = 'demo-os'
 const EMAIL = 'demo@exemplo.com'
@@ -69,6 +69,20 @@ export function demoData(): Data {
     }
   }
 
+  const addCash = (entry: NewCashEntry) =>
+    cash.push({ ...entry, id: crypto.randomUUID(), created_by: EMAIL, created_at: now(), canceled_by: null, canceled_at: null })
+  const cash: CashEntry[] = (store.cash ??= [])
+  if (!cash.length) {
+    const today = new Date()
+    const entry_date = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+    addCash({ kind: 'saida', amount_cents: 18000, entry_date, description: 'Compra de telas', category: 'Peças e materiais', method: 'pix' })
+    addCash({ kind: 'entrada', amount_cents: 35000, entry_date, description: 'Troca da tela, OS #1', category: 'Serviço', method: 'credito' })
+    addCash({ kind: 'entrada', amount_cents: 4990, entry_date, description: 'Capinha e película', category: 'Venda', method: 'dinheiro' })
+    save()
+  }
+  const cashIn = ({ from, to, method }: CashFilter) =>
+    cash.filter((e) => e.entry_date >= from && e.entry_date <= to && (!method || e.method === method))
+
   return {
     onUser(callback) { callback(EMAIL); return () => {} },
     async signIn() {},
@@ -100,5 +114,14 @@ export function demoData(): Data {
     async customer(id) { return store.customers.find((c) => c.id === id) ?? null },
     async updateCustomer(id, edit) { Object.assign(store.customers.find((c) => c.id === id)!, edit); save() },
     async devices(customerId) { return store.devices.filter((d) => d.customer_id === customerId) },
+    async cashEntries({ limit, ...filter }) {
+      return cashIn(filter).reverse().sort((a, b) => b.entry_date.localeCompare(a.entry_date)).slice(0, limit)
+    },
+    async cashSummary(filter) {
+      const total = (kind: string) => cashIn(filter).filter((e) => e.kind === kind && !e.canceled_at).reduce((sum, e) => sum + e.amount_cents, 0)
+      return { income: total('entrada'), expense: total('saida') }
+    },
+    async createCashEntry(entry) { addCash(entry); save() },
+    async cancelCashEntry(id) { Object.assign(cash.find((e) => e.id === id)!, { canceled_by: EMAIL, canceled_at: now() }); save() },
   }
 }

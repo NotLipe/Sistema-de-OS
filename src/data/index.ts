@@ -4,6 +4,7 @@ import { supabaseData } from './supabase'
 
 export * from './types'
 export { digits } from './text'
+export { formatMoney, parseMoney } from './money'
 
 const { VITE_DEMO, VITE_SUPABASE_URL, VITE_SUPABASE_KEY } = import.meta.env
 

@@ -1,6 +1,6 @@
 # Sistema de OS
 
-Clientes, aparelhos e ordens de serviço, com status, histórico e busca.
+Clientes, aparelhos e ordens de serviço, com status, histórico e busca, e fluxo de caixa.
 React + Vite na tela, Supabase no banco e no login.
 
 ## Ver funcionando sem configurar nada
@@ -12,7 +12,7 @@ Usa dados de exemplo salvos só no navegador, sem login.
 
 ## Colocar no ar
 
-1. Crie um projeto no Supabase. Em **SQL Editor**, rode `supabase/migrations/0001_inicial.sql`.
+1. Crie um projeto no Supabase. Em **SQL Editor**, rode os arquivos de `supabase/migrations/` um por vez, na ordem dos números.
 2. Em **Authentication**, desligue o cadastro de novos usuários (*Allow new users to sign up*). **Não pule este passo:** com o cadastro aberto, alguém poderia se registrar com um e-mail liberado que ainda não tem conta.
 3. Para cada pessoa da loja, crie o usuário em **Authentication > Users** e libere o e-mail no SQL Editor (sempre em minúsculas):
 
