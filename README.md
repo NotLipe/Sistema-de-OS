@@ -20,7 +20,7 @@ Usa dados de exemplo salvos só no navegador, sem login.
 
    Para tirar o acesso: `delete from public.allowed_emails where email = 'pessoa@exemplo.com';`
 4. Copie `.env.example` para `.env.local` e preencha com a URL e a chave **publishable**. Teste com `npm run dev`.
-5. No Cloudflare Pages, conecte o repositório: comando `npm run build`, pasta `dist`, e as mesmas duas variáveis.
+5. No Cloudflare, em **Workers & Pages**, crie um Worker a partir do repositório, com o nome `sistema-de-os` (o mesmo de `wrangler.jsonc`). Build: `npm run build`. Deploy: `npx wrangler deploy`. Coloque as duas variáveis em **Settings > Build > Build variables and secrets**, não nas variáveis comuns, e monte de novo.
 
 ## Testes
 
@@ -30,4 +30,5 @@ Usa dados de exemplo salvos só no navegador, sem login.
 
 - `src/data/`: única parte que fala com o banco. As telas só usam a interface `Data`, em `types.ts`.
 - `src/pages/`: as telas.
+- `src/label.ts` e `worker/`: leitura da etiqueta ICE Q. O navegador não consegue abrir o relatório direto, então o Worker abre.
 - `supabase/migrations/`: o banco. Mudança nova = arquivo novo.

@@ -4,6 +4,7 @@
   --text: #17302a; --muted: #566a64; --line: #dde8e4;
   --bubble: 26px; --shadow: 0 8px 28px #12312b14;
   font: 16px/1.45 'Nunito Variable', system-ui, sans-serif; color: var(--text); background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -18,7 +19,7 @@ header { max-width: 1008px; width: calc(100% - 32px); margin: 16px auto 0; paddi
 .brand { color: #fff; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 .mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #5fe0b4; color: var(--ink); font-size: 1rem; font-weight: 900; }
 .sections { display: flex; gap: 6px; flex: 1; }
-.sections a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 99px; color: #d5e8e1; font-weight: 700; text-decoration: none; }
+.sections a { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; min-height: 44px; padding: 8px 18px; border-radius: 99px; color: #d5e8e1; font-weight: 700; text-decoration: none; }
 .sections a:hover { background: #ffffff1a; }
 .sections a[aria-current] { background: #fff; color: var(--ink); }
 header .leave { background: none; color: #fff; }
@@ -34,6 +35,7 @@ button:hover, .button:hover { background: #cbdcd6; }
 .primary:hover { background: var(--brand-dark); }
 .expense { background: #b3372b; color: #fff; }
 .expense:hover { background: #942b21; }
+a:active, button:active { opacity: .75; }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
 input, select, textarea { font: inherit; color: inherit; width: 100%; padding: 11px 16px; min-height: 48px; border: 2px solid transparent; border-radius: 16px; background: var(--soft); }
@@ -122,6 +124,11 @@ option { background: var(--surface); color: var(--text); }
 .status-picker button { padding-inline: 8px; border-radius: 18px; }
 .status-picker button:not(.on) { background: var(--soft); }
 .status-picker button:not(.on):hover { background: #dbe7e3; }
+.done { margin: 0; font-weight: 700; color: var(--brand); }
+.done:empty { display: none; }
+.scan input { background: var(--mint); }
+.camera { display: grid; gap: 10px; }
+.camera video { width: 100%; max-height: 50vh; border-radius: 18px; background: #000; object-fit: cover; }
 .suggest { display: grid; gap: 6px; }
 .suggest button { justify-content: flex-start; text-align: left; }
 dl { margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 10px 16px; }

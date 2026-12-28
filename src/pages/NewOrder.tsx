@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { data, digits, type Customer } from '../data'
+import { data, digits, type Customer, type Order } from '../data'
+import { fetchLabel, type Scan } from '../label'
+import { ScanBox } from '../ScanBox'
 import { ErrorBox, Field, formatPhone, PHONE_ERROR, useAction, useDebounced, useLoad, validPhone } from '../ui'
 
 export function NewOrderPage() {
@@ -10,6 +12,8 @@ export function NewOrderPage() {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [deviceId, setDeviceId] = useState<string | null>(null)
   const [form, setForm] = useState({ name: '', phone: '', model: '', serial: '', entry_condition: '', defect: '', service: '' })
+  const [known, setKnown] = useState<Order | null>(null)
+  const labelDetails = useRef('')
   const { busy, error, run } = useAction()
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -24,6 +28,32 @@ export function NewOrderPage() {
   function pick(next: Customer | null) {
     setCustomer(next)
     setDeviceId(null)
+  }
+
+  async function fillFrom(scan: NonNullable<Scan>) {
+    const info = 'label' in scan ? await fetchLabel(scan.label) : { serial: scan.serial, model: '', details: '' }
+    // Se a busca falhar, o que foi lido da etiqueta ainda vale.
+    const past = await data.orders({ search: info.serial, limit: 5 }).catch(() => [])
+    const found = past.find((o) => o.serial === info.serial) ?? null
+    const model = info.model || found?.model || ''
+    // Bipar outra etiqueta troca os dados da anterior sem apagar o que a pessoa escreveu.
+    const old = labelDetails.current
+    labelDetails.current = info.details
+    setDeviceId(null)
+    setKnown(found)
+    setForm((f) => ({
+      ...f, serial: info.serial,
+      // Sem modelo na leitura: mantem o digitado, menos quando ele era de outro aparelho.
+      model: model || (!f.serial || f.serial === info.serial ? f.model : ''),
+      entry_condition: [info.details, (old ? f.entry_condition.replace(old, '') : f.entry_condition).trim()].filter(Boolean).join('\n'),
+    }))
+    return model ? `Preenchido: ${model}` : 'IMEI / nº de série preenchido. Complete o modelo.'
+  }
+
+  function applyKnown(order: Order) {
+    setCustomer({ id: order.customer_id, name: order.customer_name, phone: order.customer_phone, created_at: '' })
+    setDeviceId(order.device_id)
+    setKnown(null)
   }
 
   function submit() {
@@ -42,6 +72,13 @@ export function NewOrderPage() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); submit() }}>
       <h1>Nova OS</h1>
+      <ScanBox onScan={fillFrom} />
+      {known && (
+        <section className="card suggest">
+          <span>Este aparelho já passou por aqui na OS #{known.number}.</span>
+          <button type="button" onClick={() => applyKnown(known)}>Usar cadastro de {known.customer_name}</button>
+        </section>
+      )}
       <section className="card">
         <h2>Cliente</h2>
         <ErrorBox message={preset.error} retry={preset.reload} />
