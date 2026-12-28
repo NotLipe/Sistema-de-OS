@@ -3,11 +3,12 @@ export type Scan = { label: string } | { serial: string } | null
 export interface LabelInfo { model: string; serial: string; details: string }
 
 // So o codigo do relatorio importa: leitor com teclado em outro idioma troca ":", "/" e "?" do link.
-const LABEL = /(\d{1,8})-Q-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i
+// O QR traz "ice118-Q-..."; o endereco final do relatorio, "1125-Q-...".
+const LABEL = /((?:ice)?\d{1,8})-Q-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i
 
 export function labelId(text: string): string | null {
   const m = text.match(LABEL)
-  return m && `${m[1]}-Q-${m[2].toLowerCase()}`
+  return m && `${m[1].toLowerCase()}-Q-${m[2].toLowerCase()}`
 }
 
 /** Digito verificador do IMEI: evita aceitar outro codigo da etiqueta por engano. */

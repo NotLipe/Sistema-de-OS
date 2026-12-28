@@ -13,7 +13,9 @@ export async function handle(request: Request): Promise<Response> {
   const id = labelId(url.searchParams.get('id') ?? '')
   if (!id) return reply({ error: 'codigo invalido' }, 400)
   try {
-    const res = await fetch(`https://ice.services/?t=${id}&l=1`, { signal: AbortSignal.timeout(10_000) })
+    // O codigo do QR passa por /cc, que redireciona para o relatorio.
+    const page = id.startsWith('ice') ? 'cc' : ''
+    const res = await fetch(`https://ice.services/${page}?t=${id}&l=1`, { signal: AbortSignal.timeout(10_000) })
     if (!res.ok) return reply({ error: 'consulta falhou' }, 502)
     const html = await res.text()
     if (html.includes('Transaction ID not found')) return reply({ error: 'etiqueta nao encontrada' }, 404)

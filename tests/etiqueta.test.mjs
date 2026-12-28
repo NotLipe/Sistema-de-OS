@@ -7,6 +7,9 @@ const ID = '1125-Q-00000000-1111-4222-8333-444444444444'
 test('leitor: QR, barras e codigo que nao serve', () => {
   assert.deepEqual(readScan(`https://ice.services/?t=${ID}`), { label: ID })
   assert.deepEqual(readScan(`httpsÇ;;ice.services;:t=${ID.toUpperCase()}`), { label: ID }, 'teclado em outro idioma')
+  const QR = ID.replace('1125', 'ice118')
+  assert.deepEqual(readScan(`https://ice.services/cc?t=${QR}`), { label: QR }, 'link que esta no QR de verdade')
+  assert.deepEqual(readScan(`HTTPS://ICE.SERVICES/CC?T=${QR.toUpperCase()}`), { label: QR })
   assert.deepEqual(readScan('490154203237518\n'), { serial: '490154203237518' })
   assert.deepEqual(readScan('g0aaa1bbbb'), { serial: 'G0AAA1BBBB' })
   for (const text of ['', '2294495', '490154203237519', 'https://exemplo.com/a1', 'telefone']) assert.equal(readScan(text), null, text)
