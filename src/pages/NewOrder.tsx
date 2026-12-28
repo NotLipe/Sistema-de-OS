@@ -22,7 +22,7 @@ export function NewOrderPage() {
 
   // Sugere quem ja tem cadastro, para nao duplicar cliente.
   const term = useDebounced(form.name.trim())
-  const matches = useLoad(async () => (!customer && term.length >= 2 ? data.customers(term, 5) : []), [term, customer])
+  const matches = useLoad(async () => (!customer && term.length >= 2 ? data.customers({ search: term, limit: 5 }) : []), [term, customer])
   const devices = useLoad(async () => (customer ? data.devices(customer.id) : []), [customer])
 
   function pick(next: Customer | null) {

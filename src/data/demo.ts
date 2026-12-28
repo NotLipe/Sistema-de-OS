@@ -1,5 +1,6 @@
 // Dados de mentira, guardados so neste navegador. Usado por "npm run demo".
 import type { CashEntry, CashFilter, Customer, NewCashEntry, Data, Device, HistoryItem, NewOrder, Order, Status } from './types'
+import { customerPatterns, orderPatterns, period, type Pattern } from './filters'
 import { searchTerms } from './text'
 
 type Row = Pick<Order, 'id' | 'number' | 'status' | 'entry_condition' | 'defect' | 'service' | 'created_at' | 'updated_at' | 'device_id'>
@@ -55,6 +56,12 @@ export function demoData(): Data {
   const matches = (search: string, ...fields: string[]) =>
     searchTerms(search).every((t) => plain(fields.join(' ')).includes(t))
 
+  const passes = (row: { created_at: string }, patterns: Pattern[], days: { from?: string; to?: string }) => {
+    const { start, end } = period(days)
+    return patterns.every(([column, regex]) => new RegExp(regex, 'i').test(String(row[column as keyof typeof row])))
+      && (!start || row.created_at >= start) && (!end || row.created_at < end)
+  }
+
   if (!store.orders.length) {
     const base = { customer_id: null, device_id: null }
     const samples: [NewOrder, Status[]][] = [
@@ -87,10 +94,12 @@ export function demoData(): Data {
     onUser(callback) { callback(EMAIL); return () => {} },
     async signIn() {},
     async signOut() {},
-    async orders({ search = '', status, customerId, limit }) {
+    async orders(filter) {
+      const { search = '', status, customerId, limit } = filter
       return store.orders.map(full)
         .filter((o) => (!status || o.status === status) && (!customerId || o.customer_id === customerId)
-          && matches(search, o.customer_name, o.customer_phone, o.model, o.serial, `#${o.number}`))
+          && matches(search, o.customer_name, o.customer_phone, o.model, o.serial, `#${o.number}`)
+          && passes(o, orderPatterns(filter), filter))
         .sort((a, b) => b.number - a.number).slice(0, limit)
     },
     async order(id) { const o = store.orders.find((x) => x.id === id); return o ? full(o) : null },
@@ -107,8 +116,9 @@ export function demoData(): Data {
       save()
     },
     async setStatus(id, status) { setStatus(id, status) },
-    async customers(search, limit) {
-      return store.customers.filter((c) => matches(search, c.name, c.phone))
+    async customers(filter) {
+      const { search = '', limit } = filter
+      return store.customers.filter((c) => matches(search, c.name, c.phone) && passes(c, customerPatterns(filter), filter))
         .sort((a, b) => a.name.localeCompare(b.name)).slice(0, limit)
     },
     async customer(id) { return store.customers.find((c) => c.id === id) ?? null },

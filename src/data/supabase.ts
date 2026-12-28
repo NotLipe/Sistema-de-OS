@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { CashEntry, CashSummary, Customer, Data, Device, HistoryItem, Order, Status } from './types'
+import { customerPatterns, orderPatterns, period } from './filters'
 import { searchTerms } from './text'
 
 const like = (term: string) => `%${term.replace(/[\\%_]/g, '\\$&')}%`
@@ -59,11 +60,16 @@ export function supabaseData(url: string, key: string): Data {
       const { error } = await db.auth.signOut({ scope: 'local' })
       if (error) throw new Error(error.message)
     },
-    async orders({ search = '', status, customerId, limit }) {
+    async orders(filter) {
+      const { search = '', status, customerId, limit } = filter
       let query = db.from('order_list').select('*')
       if (status) query = query.eq('status', status)
       if (customerId) query = query.eq('customer_id', customerId)
       for (const term of searchTerms(search)) query = query.ilike('search', like(term))
+      for (const [column, regex] of orderPatterns(filter)) query = query.filter(column, 'imatch', regex)
+      const { start, end } = period(filter)
+      if (start) query = query.gte('created_at', start)
+      if (end) query = query.lt('created_at', end)
       return check(await query.order('number', { ascending: false }).limit(limit)) as Order[]
     },
     async order(id) {
@@ -88,9 +94,14 @@ export function supabaseData(url: string, key: string): Data {
       await update('orders', order.id, rest)
     },
     setStatus: (orderId, status) => update('orders', orderId, { status }),
-    async customers(search, limit) {
+    async customers(filter) {
+      const { search = '', limit } = filter
       let query = db.from('customer_list').select('*')
       for (const term of searchTerms(search)) query = query.ilike('search', like(term))
+      for (const [column, regex] of customerPatterns(filter)) query = query.filter(column, 'imatch', regex)
+      const { start, end } = period(filter)
+      if (start) query = query.gte('created_at', start)
+      if (end) query = query.lt('created_at', end)
       return check(await query.order('name').order('id').limit(limit)) as Customer[]
     },
     async customer(id) {

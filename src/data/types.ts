@@ -25,7 +25,12 @@ export interface NewOrder {
   entry_condition: string; defect: string; service: string
 }
 export type OrderEdit = Pick<Order, 'model' | 'serial' | 'entry_condition' | 'defect' | 'service'>
-export interface OrderFilter { search?: string; status?: Status | null; customerId?: string; limit: number }
+/** Datas no formato AAAA-MM-DD, incluindo os dois dias. A cor e procurada no "estado na entrada". */
+export interface OrderFilter {
+  search?: string; status?: Status | null; customerId?: string; limit: number
+  customer?: string; model?: string; serial?: string; color?: string; defect?: string; from?: string; to?: string
+}
+export interface CustomerFilter { search?: string; name?: string; phone?: string; from?: string; to?: string; limit: number }
 
 export type CashKind = 'entrada' | 'saida'
 export type PaymentMethod = 'pix' | 'dinheiro' | 'debito' | 'credito'
@@ -62,7 +67,7 @@ export interface Data {
   createOrder(order: NewOrder): Promise<string>
   updateOrder(order: Order, edit: OrderEdit): Promise<void>
   setStatus(orderId: string, status: Status): Promise<void>
-  customers(search: string, limit: number): Promise<Customer[]>
+  customers(filter: CustomerFilter): Promise<Customer[]>
   customer(id: string): Promise<Customer | null>
   updateCustomer(id: string, edit: Pick<Customer, 'name' | 'phone'>): Promise<void>
   devices(customerId: string): Promise<Device[]>
